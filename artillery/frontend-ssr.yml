@@ -1,0 +1,81 @@
+# Artillery Frontend SSR Load Test
+# Tests Next.js server-side rendering performance
+#
+# Usage:
+#   artillery run artillery/frontend-ssr.yml
+#
+# With report:
+#   artillery run --output results/frontend-report.json artillery/frontend-ssr.yml
+#   artillery report results/frontend-report.json
+
+config:
+  target: "https://app.example.com"
+  phases:
+    # Phase 1: 30 VU equivalent
+    - duration: 120
+      arrivalRate: 5
+      rampTo: 10
+      name: "30 VU equivalent (warm-up)"
+    # Phase 2: 50 VU equivalent
+    - duration: 120
+      arrivalRate: 15
+      name: "50 VU equivalent"
+    # Phase 3: 100 VU equivalent
+    - duration: 180
+      arrivalRate: 30
+      name: "100 VU equivalent (peak)"
+    # Cool-down
+    - duration: 60
+      arrivalRate: 5
+      name: "cool-down"
+  defaults:
+    headers:
+      Accept: "text/html,application/xhtml+xml"
+      User-Agent: "Artillery/LoadTest (API Generator Stress Test)"
+
+scenarios:
+  # Main pages (SSR)
+  - name: "Homepage + Public Pages"
+    weight: 50
+    flow:
+      - get:
+          url: "/"
+          expect:
+            - statusCode: 200
+      - think: 2
+      - get:
+          url: "/login"
+          expect:
+            - statusCode: 200
+      - think: 3
+      - get:
+          url: "/"
+          expect:
+            - statusCode: 200
+
+  # Documentation browsing (SSR + API calls)
+  - name: "Browse API Documentation"
+    weight: 30
+    flow:
+      - get:
+          url: "/"
+          expect:
+            - statusCode: 200
+      - think: 2
+      - get:
+          url: "/apis"
+      - think: 1
+      - get:
+          url: "/docs"
+
+  # Static assets
+  - name: "Static Assets"
+    weight: 20
+    flow:
+      - get:
+          url: "/"
+          expect:
+            - statusCode: 200
+      - think: 1
+      - get:
+          url: "/_next/static/chunks/webpack.js"

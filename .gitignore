@@ -1,0 +1,23 @@
+# ─── Results & Reports ───────────────────────
+results/
+*.json
+*.csv
+
+# ─── Documentation (keep README only) ───────
+LAPORAN_STRESS_TEST.md
+
+# ─── Environment ────────────────────────────
+.env
+
+# ─── OS & Editor ────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# ─── Artillery ──────────────────────────────
+artillery/report-*.json
+artillery/report-*.html
